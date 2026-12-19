@@ -33,11 +33,16 @@ struct ContentView: View {
     @State private var active: Destination?
     @State private var pending: Destination?
     @State private var prompt = false
+    @State private var indoor = false
     @Environment(\.scenePhase) private var phase
 
     var body: some View {
         ZStack(alignment: .topTrailing) {
-            if let target = active {
+            if indoor {
+                IndoorViewer(running: phase == .active).ignoresSafeArea()
+                Button("退出") { indoor = false }
+                    .padding(12).background(.regularMaterial, in: Capsule()).padding()
+            } else if let target = active {
                 Viewer(url: target.url, running: phase == .active)
                     .id(target.id).ignoresSafeArea()
                 Button("退出") { active = nil }
@@ -47,6 +52,8 @@ struct ContentView: View {
                     Image(systemName: "viewfinder").font(.largeTitle)
                     Text("具象锚点").font(.title.bold())
                     Text("从网站开启附近实景，自动查看已发布作品。").multilineTextAlignment(.center)
+                    Button("室内私测 · 自动固定小楼") { indoor = true }
+                        .buttonStyle(.borderedProminent)
                     if !origin.isEmpty {
                         Button("查看附近作品") {
                             var link = URLComponents(string: "tangibleanchor://watch")
@@ -59,7 +66,15 @@ struct ContentView: View {
             }
         }
         .onOpenURL { url in
+            if url.scheme == "tangibleanchor", url.host == "indoor" {
+                active = nil
+                pending = nil
+                prompt = false
+                indoor = true
+                return
+            }
             guard let target = Destination(url) else { return }
+            indoor = false
             if target.server == origin { active = target }
             else { pending = target; prompt = true }
         }
