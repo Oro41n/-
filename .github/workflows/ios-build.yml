@@ -2,34 +2,32 @@ name: Build Tangible Anchor iOS ARKit
 on:
   workflow_dispatch:
   push:
-    paths:
-      - "ios/**"
-      - ".github/workflows/ios-build.yml"
-
+    paths: ["ios/**", ".github/workflows/ios-build.yml"]
+permissions:
+  contents: read
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: macos-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - name: Create Xcode project
+      - uses: actions/checkout@v5
+      - name: Generate project
         run: |
-          brew install xcodegen
+          export HOMEBREW_NO_AUTO_UPDATE=1
+          command -v xcodegen || brew install xcodegen
           cd ios
           xcodegen generate
-      - name: Build unsigned iOS app
+      - name: Compile and validate
         run: |
-          xcodebuild -project ios/TangibleAnchorAR.xcodeproj \
-            -scheme TangibleAnchorAR \
-            -sdk iphoneos \
-            -configuration Release \
-            -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
-      - name: Package build
-        run: |
-          mkdir -p artifact/Payload
-          cp -R ios/build/Build/Products/Release-iphoneos/TangibleAnchorAR.app artifact/Payload/
-          ditto -c -k --sequesterRsrc --keepParent artifact artifact/TangibleAnchorAR-unsigned.zip
+          xcodebuild -quiet -project ios/TangibleAnchorAR.xcodeproj -scheme TangibleAnchorAR -destination 'generic/platform=iOS' -configuration Release -derivedDataPath "$PWD/build" CODE_SIGNING_ALLOWED=NO build
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/TangibleAnchorAR.app Payload/
+          test -x Payload/TangibleAnchorAR.app/TangibleAnchorAR
+          plutil -extract NSCameraUsageDescription raw Payload/TangibleAnchorAR.app/Info.plist
+          zip -qr TangibleAnchorAR.ipa Payload
+          unzip -tq TangibleAnchorAR.ipa
       - uses: actions/upload-artifact@v4
         with:
           name: TangibleAnchorAR-unsigned
-          path: artifact/TangibleAnchorAR-unsigned.zip
+          path: TangibleAnchorAR.ipa
+          if-no-files-found: error
