@@ -16,7 +16,13 @@ targets:
     info:
       path: Generated/Info.plist
       properties:
-        NSCameraUsageDescription: "使用镜头识别桌面并定位虚拟建筑"
+        NSCameraUsageDescription: "使用 ARKit 跟踪手机移动，查看附近已发布的作品"
+        NSLocationWhenInUseUsageDescription: "根据当前位置匹配附近作品并确定初始方向"
+        NSLocalNetworkUsageDescription: "连接你选择的局域网作品服务器"
+        CFBundleURLTypes:
+          - CFBundleURLName: com.oro41n.tangibleanchor.watch
+            CFBundleURLSchemes: [tangibleanchor]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIRequiredDeviceCapabilities: [arkit]
         UILaunchScreen: {}
         CFBundleDisplayName: 具象锚点
