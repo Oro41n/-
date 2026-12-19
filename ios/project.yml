@@ -1,0 +1,15 @@
+name: TangibleAnchorAR
+options:
+  bundleIdPrefix: com.tangibleanchor
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  TangibleAnchorAR:
+    type: application
+    platform: iOS
+    sources: [TangibleAnchorAR]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.tangibleanchor.ar
+      SWIFT_VERSION: "5.0"
+      INFOPLIST_KEY_NSCameraUsageDescription: "用于在现实建筑中定位具象锚点虚拟模型"
+      INFOPLIST_KEY_UIRequiredDeviceCapabilities: [arkit]

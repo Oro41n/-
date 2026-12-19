@@ -1,0 +1,35 @@
+name: Build Tangible Anchor iOS ARKit
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios-build.yml"
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create Xcode project
+        run: |
+          brew install xcodegen
+          cd ios
+          xcodegen generate
+      - name: Build unsigned iOS app
+        run: |
+          xcodebuild -project ios/TangibleAnchorAR.xcodeproj \
+            -scheme TangibleAnchorAR \
+            -sdk iphoneos \
+            -configuration Release \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - name: Package build
+        run: |
+          mkdir -p artifact/Payload
+          cp -R ios/build/Build/Products/Release-iphoneos/TangibleAnchorAR.app artifact/Payload/
+          ditto -c -k --sequesterRsrc --keepParent artifact artifact/TangibleAnchorAR-unsigned.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TangibleAnchorAR-unsigned
+          path: artifact/TangibleAnchorAR-unsigned.zip
